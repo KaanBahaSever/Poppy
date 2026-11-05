@@ -40,7 +40,7 @@ Tap another key while the ring is open to switch rings. <kbd>Esc</kbd> closes it
 
 ## Install
 
-| | |
+| Method | How |
 |---|---|
 | **winget** | `winget install KaanBahaSever.Poppy` |
 | **Installer** | [Poppy-win-Setup.exe](https://github.com/KaanBahaSever/Poppy/releases/latest) (no admin rights needed, updates itself) |
