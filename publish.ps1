@@ -27,6 +27,15 @@ $tag = "v$Version"
 
 function Step($text) { Write-Host "==> $text" -ForegroundColor Cyan }
 
+# Windows PowerShell 5.1 turns anything a native program writes to stderr into an error, which
+# "Stop" makes fatal even when the program succeeds (gh, vpk and git all log there). Run them
+# through this and judge them by $LASTEXITCODE instead.
+function Native([scriptblock]$cmd) {
+    $old = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try { & $cmd 2>&1 | ForEach-Object { "$_" } } finally { $ErrorActionPreference = $old }
+}
+
 Step "Checking $tag"
 $csproj = [IO.File]::ReadAllText((Join-Path $root "src/Poppy/Poppy.csproj"))
 if ($csproj -notmatch "<Version>$([regex]::Escape($Version))</Version>") {
@@ -34,15 +43,15 @@ if ($csproj -notmatch "<Version>$([regex]::Escape($Version))</Version>") {
 }
 if (git -C $root status --porcelain) { throw "There are uncommitted changes. Commit them first." }
 $head = (git -C $root rev-parse HEAD).Trim()
-git -C $root fetch -q origin
+Native { git -C $root fetch -q origin }
 $remote = (git -C $root rev-parse origin/main).Trim()
 if ($head -ne $remote) { throw "main is not pushed (local $head, GitHub $remote). Push it first." }
-gh release view $tag --repo $repo *> $null
+Native { gh release view $tag --repo $repo } | Out-Null
 if ($LASTEXITCODE -eq 0) { throw "Release $tag already exists." }
 
 if (-not $SkipTests) {
     Step "Running tests"
-    dotnet test (Join-Path $root "tests/Poppy.Core.Tests") -c Release
+    Native { dotnet test (Join-Path $root "tests/Poppy.Core.Tests") -c Release }
     if ($LASTEXITCODE -ne 0) { throw "Tests failed; nothing was published." }
 }
 
@@ -52,13 +61,17 @@ $env:GH_TOKEN = (gh auth token).Trim()  # lets build.ps1 fetch the previous rele
 
 Step "Publishing to GitHub"
 $release = Join-Path $root "artifacts/release"
-vpk upload github --repoUrl "https://github.com/$repo" --token $env:GH_TOKEN -o $release `
-    --tag $tag --releaseName "Poppy $Version" --targetCommitish $head --publish
+Native { vpk upload github --repoUrl "https://github.com/$repo" --token $env:GH_TOKEN -o $release `
+    --tag $tag --releaseName "Poppy $Version" --targetCommitish $head --publish }
 if ($LASTEXITCODE -ne 0) { throw "vpk upload failed" }
 $msix = Get-ChildItem $release -Filter "*.msix" | Select-Object -First 1
-if ($msix) { gh release upload $tag $msix.FullName --repo $repo --clobber }
-gh release edit $tag --repo $repo --notes-file (Join-Path $root "docs/RELEASE_NOTES.md")
-git -C $root fetch -q --tags
+if ($msix) {
+    Native { gh release upload $tag $msix.FullName --repo $repo --clobber }
+    if ($LASTEXITCODE -ne 0) { throw "Uploading the MSIX failed" }
+}
+Native { gh release edit $tag --repo $repo --notes-file (Join-Path $root "docs/RELEASE_NOTES.md") }
+if ($LASTEXITCODE -ne 0) { throw "Setting the release notes failed" }
+Native { git -C $root fetch -q --tags }
 
 Write-Host ""
 Write-Host "Published https://github.com/$repo/releases/tag/$tag" -ForegroundColor Green
