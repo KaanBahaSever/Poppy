@@ -52,7 +52,7 @@ public static class ImageOps
             // Some HEIC photos (HEVC) need the decoder Windows ships; FFmpeg is the last resort.
             try
             {
-                return new MagickImage(WicImaging.DecodeToPng(path).GetAwaiter().GetResult());
+                return new MagickImage(Sync.Wait(() => WicImaging.DecodeToPng(path)));
             }
             catch (Exception) when (Engines.Engines.Ffmpeg != null)
             {
@@ -76,7 +76,8 @@ public static class ImageOps
         if (ext is "heic" or "heif" && !MagickCanWrite(ext))
         {
             var quality = img.Quality is > 0 and <= 100 ? img.Quality / 100.0 : 0.8;
-            File.WriteAllBytes(output, WicImaging.EncodeHeic(img.ToByteArray(MagickFormat.Png), quality).GetAwaiter().GetResult());
+            var png = img.ToByteArray(MagickFormat.Png);
+            File.WriteAllBytes(output, Sync.Wait(() => WicImaging.EncodeHeic(png, quality)));
             return;
         }
         img.Write(output, FormatFor(ext));
@@ -168,7 +169,7 @@ public static class ImageOps
         using (var img = Load(input)) img.Write(png, MagickFormat.Png);
         if (target != "avif") throw new OpException(L.T("need.hevc"));
         string[] codec = ["-c:v", Engines.Engines.PickEncoder("libaom-av1", "libsvtav1", "librav1e"), "-still-picture", "1", "-crf", "30", "-pix_fmt", "yuv420p"];
-        var r = ProcessRunner.RunAsync(ffmpeg, ["-y", "-hide_banner", "-i", png, .. codec, "-frames:v", "1", output], null, ct).GetAwaiter().GetResult();
+        var r = Sync.Wait(() => ProcessRunner.RunAsync(ffmpeg, ["-y", "-hide_banner", "-i", png, .. codec, "-frames:v", "1", output], null, ct));
         if (!r.Ok) throw new OpException(r.Tail());
         return output;
     }

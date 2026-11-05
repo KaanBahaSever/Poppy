@@ -59,15 +59,7 @@ public partial class App : Application
             Resources[k] = v;
 
         // Load codecs and probe engines now, so the first ring opens without a hitch mid-drag.
-        Task.Run(() =>
-        {
-            try
-            {
-                foreach (var sample in new[] { "a.png", "a.heic", "a.mp4", "a.mp3", "a.pdf", "a.docx", "a.pptx", "a.xlsx", "a.md", "a.srt", "a.zip" })
-                    foreach (var mode in Enum.GetValues<RingMode>()) Catalog.Items(mode, [sample]);
-            }
-            catch (Exception ex) { Log(ex); }
-        });
+        _ = WarmProbesAsync();
 
         jobs = new JobsWindow();
         ring = new RingWindow(Settings);
@@ -208,6 +200,21 @@ public partial class App : Application
 
     // ---------- Engines ----------
 
+    /// <summary>
+    /// Runs every engine probe on a background thread, so the UI only ever reads cached answers.
+    /// Needed at startup and again after Engines.Refresh() (every install), which forgets them all.
+    /// </summary>
+    static Task WarmProbesAsync() => Task.Run(() =>
+    {
+        try
+        {
+            foreach (var e in Poppy.Core.Engines.EngineInstaller.All) e.IsInstalled();
+            foreach (var sample in new[] { "a.png", "a.heic", "a.mp4", "a.mp3", "a.pdf", "a.docx", "a.pptx", "a.xlsx", "a.md", "a.srt", "a.zip" })
+                foreach (var mode in Enum.GetValues<RingMode>()) Catalog.Items(mode, [sample]);
+        }
+        catch (Exception ex) { Log(ex); }
+    });
+
     /// <summary>Makes sure an engine is there, asking first. True when the work can go on.</summary>
     internal async Task<bool> EnsureEngineAsync(string id, string forWhat)
     {
@@ -258,6 +265,8 @@ public partial class App : Application
         try
         {
             var r = await Poppy.Core.Engines.EngineInstaller.InstallAsync(engine, s => Dispatcher.BeginInvoke(() => card.SetStatus(s)), cts.Token);
+            // The install reset every probe; answer them again off the UI thread before redrawing.
+            await WarmProbesAsync();
             if (r.Ok) card.Finish(r.Message, []);
             else if (r.HandedOff)
             {
@@ -354,6 +363,7 @@ public partial class App : Application
                 Poppy.Core.Engines.Engines.Refresh();
                 return engine.IsInstalled();
             });
+            await WarmProbesAsync();
             if (found)
             {
                 jobs.Flash(engine.Name, L.F("inst.done", engine.Name));

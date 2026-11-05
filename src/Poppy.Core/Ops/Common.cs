@@ -130,6 +130,17 @@ public sealed class TempDir : IDisposable
     }
 }
 
+/// <summary>
+/// Waits for async work from synchronous code without deadlocking. Awaiting inside the work
+/// would otherwise resume on the caller's SynchronizationContext; when the caller is the WPF UI
+/// thread, that thread is the one blocked waiting, so it never resumes. Starting the work on the
+/// thread pool means its awaits have no context to go back to.
+/// </summary>
+public static class Sync
+{
+    public static T Wait<T>(Func<Task<T>> work) => Task.Run(work).GetAwaiter().GetResult();
+}
+
 /// <summary>Runs code on a fresh STA thread (Office automation needs one).</summary>
 public static class Sta
 {

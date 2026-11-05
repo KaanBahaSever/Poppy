@@ -15,7 +15,8 @@ public sealed record ProcessResult(int ExitCode, string StdOut, string StdErr)
 public static class ProcessRunner
 {
     public static ProcessResult Run(string exe, IEnumerable<string> args, TimeSpan timeout) =>
-        RunAsync(exe, args, null, CancellationToken.None, timeout).GetAwaiter().GetResult();
+        // Sync.Wait: callers include engine probes that can run on the UI thread.
+        Ops.Sync.Wait(() => RunAsync(exe, args, null, CancellationToken.None, timeout));
 
     /// <summary>Runs a console program with no window. onStdOutLine sees stdout line by line.</summary>
     public static async Task<ProcessResult> RunAsync(

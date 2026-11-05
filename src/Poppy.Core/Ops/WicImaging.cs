@@ -21,7 +21,9 @@ public static class WicImaging
         try
         {
             using var img = new ImageMagick.MagickImage(ImageMagick.MagickColors.Orange, 16, 16);
-            EncodeHeic(img.ToByteArray(ImageMagick.MagickFormat.Png), 0.8).GetAwaiter().GetResult();
+            var png = img.ToByteArray(ImageMagick.MagickFormat.Png);
+            // Sync.Wait, not GetResult(): this probe runs on the UI thread too (the ring, the Engines page).
+            Sync.Wait(() => EncodeHeic(png, 0.8));
             return true;
         }
         catch { return false; }
