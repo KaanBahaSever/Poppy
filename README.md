@@ -42,7 +42,6 @@ Tap another key while the ring is open to switch rings. <kbd>Esc</kbd> closes it
 
 | Method | How |
 |---|---|
-| **winget** | `winget install KaanBahaSever.Poppy` |
 | **Installer** | [Poppy-win-Setup.exe](https://github.com/KaanBahaSever/Poppy/releases/latest) (no admin rights needed, updates itself) |
 | **Microsoft Store** | The Store edition is the same app with Store updates; buying it supports development. |
 
@@ -131,7 +130,7 @@ src/Poppy.Core     conversion engine, ring catalog, gesture logic (no UI)
 src/Poppy          WPF tray app: hooks, ring overlay, dialogs, shelf, settings
 tests/             unit + conversion matrix tests, end-to-end drag test
 tools/AssetGen     draws the logo, icon and Store tiles from vectors
-packaging/         MSIX manifest, winget manifest templates
+packaging/         MSIX manifest
 ```
 
 ## Privacy
@@ -146,4 +145,4 @@ Poppy is free software under the [GNU GPL v3](LICENSE). The Poppy name and logo 
 
 ### Türkçe
 
-**Poppy**, Windows'ta bir dosyayı sürüklerken bir tuşa dokununca imlecin altında açılan bir araç halkasıdır. <kbd>Shift</kbd> **Dönüştür** halkasını (PNG, MP3, PDF, DOCX…), <kbd>Ctrl</kbd> **Araçlar** halkasını (sıkıştır, kes, kırp, birleştir, şifrele…), <kbd>Alt</kbd> da **Eylemler** halkasını (paylaş, raf, kopyala, taşı, yolu kopyala, terminal) açar. Dosyayı istediğin dilime bırakırsın; sonuç orijinalin yanına kaydedilir. Kurmak için: `winget install KaanBahaSever.Poppy`. Arayüz Türkçe ve İngilizce.
+**Poppy**, Windows'ta bir dosyayı sürüklerken bir tuşa dokununca imlecin altında açılan bir araç halkasıdır. <kbd>Shift</kbd> **Dönüştür** halkasını (PNG, MP3, PDF, DOCX…), <kbd>Ctrl</kbd> **Araçlar** halkasını (sıkıştır, kes, kırp, birleştir, şifrele…), <kbd>Alt</kbd> da **Eylemler** halkasını (paylaş, raf, kopyala, taşı, yolu kopyala, terminal) açar. Dosyayı istediğin dilime bırakırsın; sonuç orijinalin yanına kaydedilir. Arayüz Türkçe ve İngilizce.

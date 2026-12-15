@@ -5,9 +5,8 @@
 .DESCRIPTION
   1. Publishes a self-contained win-x64 build.
   2. Bundles an LGPL build of FFmpeg (engines\ffmpeg) so video/audio work out of the box.
-  3. Creates the GitHub/winget installer with Velopack (Poppy-win-Setup.exe + update feed).
+  3. Creates the GitHub installer with Velopack (Poppy-win-Setup.exe + update feed).
   4. Creates the Microsoft Store package (Poppy-<version>-x64.msix).
-  5. Writes winget manifests with the installer hash filled in.
 
 .EXAMPLE
   ./build.ps1 -Version 1.0.0
@@ -70,16 +69,6 @@ if (-not $SkipSetup) {
         --packTitle Poppy --packAuthors "Kaan Baha Sever" --icon (Join-Path $root "src/Poppy/Assets/Poppy.ico") `
         --outputDir $release
     if ($LASTEXITCODE -ne 0) { throw "vpk pack failed" }
-
-    $setup = Join-Path $release "Poppy-win-Setup.exe"
-    $hash = (Get-FileHash $setup -Algorithm SHA256).Hash
-    $wingetOut = Join-Path $out "winget/manifests/k/KaanBahaSever/Poppy/$Version"
-    New-Item -ItemType Directory -Force $wingetOut | Out-Null
-    Get-ChildItem (Join-Path $root "packaging/winget") -Filter *.yaml | ForEach-Object {
-        $text = [IO.File]::ReadAllText($_.FullName)
-        $text = $text.Replace('$Version$', $Version).Replace('$Sha256$', $hash).Replace('$Repo$', $repo)
-        [IO.File]::WriteAllText((Join-Path $wingetOut $_.Name), $text, (New-Object Text.UTF8Encoding $false))
-    }
 }
 
 if (-not $SkipMsix) {

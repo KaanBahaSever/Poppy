@@ -42,9 +42,3 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "vpk upload failed" }
           gh release upload $tag (Get-ChildItem artifacts/release -Filter "*.msix").FullName --clobber
           gh release edit $tag --notes-file docs/RELEASE_NOTES.md
-
-      - name: Upload winget manifests
-        uses: actions/upload-artifact@v4
-        with:
-          name: winget-manifests
-          path: artifacts/winget

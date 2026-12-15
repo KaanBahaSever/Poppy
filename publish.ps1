@@ -5,7 +5,7 @@
 .DESCRIPTION
   1. Checks that src/Poppy/Poppy.csproj has this version and that main is committed and pushed.
   2. Runs the tests locally.
-  3. Runs build.ps1: installer, delta update package, Store MSIX, winget manifests.
+  3. Runs build.ps1: installer, delta update package, Store MSIX.
   4. Publishes the GitHub release with vpk (installer, packages, update feed), then adds the MSIX
      and the notes from docs/RELEASE_NOTES.md.
 
@@ -75,4 +75,3 @@ Native { git -C $root fetch -q --tags }
 
 Write-Host ""
 Write-Host "Published https://github.com/$repo/releases/tag/$tag" -ForegroundColor Green
-Write-Host "winget manifests for a winget-pkgs update: $(Join-Path $root 'artifacts/winget')"
