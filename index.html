@@ -101,8 +101,6 @@
   .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
   .btn.primary { background: linear-gradient(180deg, var(--petal-light), var(--petal-deep)); border-color: transparent; color: #fff; box-shadow: 0 10px 26px rgba(214, 44, 24, .28); }
   .btn svg { width: 20px; height: 20px; }
-  .winget { font: 500 14px/1 ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--plum); color: #f3e7f2; border: 0; }
-  .winget .copied { color: var(--gold); }
   .small { color: var(--sub); font-size: 14px; margin-top: 14px; }
 
   /* ---------- Demo ---------- */
@@ -178,7 +176,7 @@
   @media (max-width: 720px) { .promise { grid-template-columns: 1fr; } }
 
   /* ---------- Install ---------- */
-  .install { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .install { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; max-width: 720px; margin: 0 auto; }
   .install .opt { background: var(--card); border: 1px solid var(--edge); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
   .install .opt h3 { margin: 0; font-size: 18px; }
   .install .opt p { margin: 0; color: var(--sub); font-size: 14.5px; flex: 1; }
@@ -220,7 +218,6 @@
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3Zm0 13 7.5 1.1v-7H3Zm8.4 1.3L21 21v-8.5h-9.6Zm0-15.6v7.3H21V3Z"/></svg>
         <span data-i18n="hero.download">Download for Windows</span>
       </a>
-      <button class="btn winget" id="winget" title="Copy">winget install KaanBahaSever.Poppy</button>
     </div>
     <p class="small" data-i18n="hero.small">Free and open source · Windows 10 &amp; 11 · No account, no telemetry</p>
   </div>
@@ -276,7 +273,6 @@
     <h2 data-i18n="install.title">Install in seconds</h2>
     <p class="sublead" data-i18n="install.lead">No admin rights needed. Poppy lives in the tray and starts with Windows.</p>
     <div class="install">
-      <div class="opt"><h3>winget</h3><p data-i18n="install.winget">One line in Terminal. Updates with <i>winget upgrade</i>.</p><code>winget install KaanBahaSever.Poppy</code></div>
       <div class="opt"><h3 data-i18n="install.setup.title">Installer</h3><p data-i18n="install.setup">A small setup that updates itself from GitHub Releases.</p><a class="btn primary" href="https://github.com/KaanBahaSever/Poppy/releases/latest/download/Poppy-win-Setup.exe" data-i18n="hero.download">Download for Windows</a></div>
       <div class="opt"><span class="soon" data-i18n="install.soon">Coming soon</span><h3>Microsoft Store</h3><p data-i18n="install.store">The same app with Store updates. Buying it supports development.</p></div>
     </div>
@@ -320,7 +316,7 @@
       "promise.fast": "Instant", "promise.fast.text": "The ring is ready before you tap. Video re-wraps in seconds when it can.",
       "promise.open": "Open source", "promise.open.text": "GPL-3.0 on GitHub. Read it, build it, improve it.",
       "install.eyebrow": "Get Poppy", "install.title": "Install in seconds", "install.lead": "No admin rights needed. Poppy lives in the tray and starts with Windows.",
-      "install.winget": "One line in Terminal. Updates with winget upgrade.", "install.setup.title": "Installer",
+      "install.setup.title": "Installer",
       "install.setup": "A small setup that updates itself from GitHub Releases.", "install.soon": "Coming soon",
       "install.store": "The same app with Store updates. Buying it supports development.",
       "footer.made": "Poppy · Free software under the GNU GPL v3", "footer.issue": "Report a problem",
@@ -359,7 +355,7 @@
       "promise.fast": "Anında", "promise.fast.text": "Halka sen dokunmadan hazır. Video mümkünse saniyeler içinde yeniden paketlenir.",
       "promise.open": "Açık kaynak", "promise.open.text": "GitHub'da GPL-3.0. Oku, derle, geliştir.",
       "install.eyebrow": "Poppy'yi edin", "install.title": "Saniyeler içinde kur", "install.lead": "Yönetici izni gerekmez. Poppy sistem tepsisinde yaşar ve Windows ile başlar.",
-      "install.winget": "Terminal'de tek satır. winget upgrade ile güncellenir.", "install.setup.title": "Kurulum dosyası",
+      "install.setup.title": "Kurulum dosyası",
       "install.setup": "Kendini GitHub'dan güncelleyen küçük bir kurulum.", "install.soon": "Yakında",
       "install.store": "Store güncellemeleriyle aynı uygulama. Satın almak geliştirmeyi destekler.",
       "footer.made": "Poppy · GNU GPL v3 ile özgür yazılım", "footer.issue": "Sorun bildir",
@@ -738,14 +734,6 @@
     g.innerHTML = rows.map(([k, icon, chips]) =>
       `<div class="feature"><h3><i>${svgIcon(icon)}</i>${t("f." + k)}</h3><p>${t("f." + k + ".t")}</p><div class="chips">${chips.map(c => `<span>${c}</span>`).join("")}</div></div>`).join("");
   }
-
-  // ---------- winget copy ----------
-  const wg = document.getElementById("winget");
-  wg.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText("winget install KaanBahaSever.Poppy"); } catch {}
-    wg.innerHTML = `<span class="copied">${t("copied")}</span>`;
-    setTimeout(() => wg.textContent = "winget install KaanBahaSever.Poppy", 1600);
-  });
 
   renderFiles();
   applyLang();
